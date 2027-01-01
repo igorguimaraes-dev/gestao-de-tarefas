@@ -5,6 +5,7 @@ from pathlib import Path
 from flask import Flask, abort, g, redirect, render_template, request, url_for
 
 STATUS = ("A Fazer", "Em Progresso", "Concluído")
+PRIORIDADES = ("Baixa", "Média", "Alta")
 
 
 @dataclass
@@ -13,6 +14,7 @@ class Tarefa:
     titulo: str
     descricao: str
     status: str
+    prioridade: str
 
 
 def banco():
@@ -40,41 +42,53 @@ def criar_app(arquivo_banco=None):
     with app.app_context():
         selecionar_banco()
         conexao = banco()
-        conexao.execute(
-            """CREATE TABLE IF NOT EXISTS tarefa (
-                id INTEGER PRIMARY KEY,
-                titulo TEXT NOT NULL,
-                descricao TEXT NOT NULL,
-                status TEXT NOT NULL
-            )"""
-        )
-        conexao.commit()
+        with conexao:
+            conexao.execute("BEGIN IMMEDIATE")
+            conexao.execute(
+                """CREATE TABLE IF NOT EXISTS tarefa (
+                    id INTEGER PRIMARY KEY,
+                    titulo TEXT NOT NULL,
+                    descricao TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    prioridade TEXT NOT NULL DEFAULT 'Média'
+                )"""
+            )
+            colunas = conexao.execute("PRAGMA table_info(tarefa)")
+            # Preserva as tarefas cadastradas antes da mudança de escopo.
+            if not any(coluna["name"] == "prioridade" for coluna in colunas):
+                conexao.execute(
+                    "ALTER TABLE tarefa ADD COLUMN prioridade TEXT NOT NULL DEFAULT 'Média'"
+                )
+
+    @app.context_processor
+    def opcoes_formulario():
+        return {"opcoes": STATUS, "prioridades": PRIORIDADES}
 
     def dados_formulario():
         return (
             request.form.get("titulo", "").strip(),
             request.form.get("descricao", "").strip(),
             request.form.get("status", STATUS[0]),
+            request.form.get("prioridade", "Média"),
         )
 
     @app.route("/nova", methods=["GET", "POST"])
     def cadastrar():
         if request.method == "GET":
-            return render_template("formulario.html", opcoes=STATUS)
+            return render_template("formulario.html")
 
-        titulo, descricao, status = dados_formulario()
-        if not titulo or status not in STATUS:
+        titulo, descricao, status, prioridade = dados_formulario()
+        if not titulo or status not in STATUS or prioridade not in PRIORIDADES:
             return render_template(
                 "formulario.html",
-                opcoes=STATUS,
-                erro="Informe um título e selecione um status válido.",
+                erro="Informe um título e selecione um status e uma prioridade válidos.",
             ), 400
 
         conexao = banco()
         with conexao:
             conexao.execute(
-                "INSERT INTO tarefa (titulo, descricao, status) VALUES (?, ?, ?)",
-                (titulo, descricao, status),
+                "INSERT INTO tarefa (titulo, descricao, status, prioridade) VALUES (?, ?, ?, ?)",
+                (titulo, descricao, status, prioridade),
             )
         return redirect(url_for("listar"))
 
@@ -93,21 +107,20 @@ def criar_app(arquivo_banco=None):
 
         tarefa = Tarefa(**registro)
         if request.method == "GET":
-            return render_template("formulario.html", opcoes=STATUS, tarefa=tarefa)
+            return render_template("formulario.html", tarefa=tarefa)
 
-        titulo, descricao, status = dados_formulario()
-        if not titulo or status not in STATUS:
+        titulo, descricao, status, prioridade = dados_formulario()
+        if not titulo or status not in STATUS or prioridade not in PRIORIDADES:
             return render_template(
                 "formulario.html",
-                opcoes=STATUS,
                 tarefa=tarefa,
-                erro="Informe um título e selecione um status válido.",
+                erro="Informe um título e selecione um status e uma prioridade válidos.",
             ), 400
 
         with conexao:
             conexao.execute(
-                "UPDATE tarefa SET titulo = ?, descricao = ?, status = ? WHERE id = ?",
-                (titulo, descricao, status, id),
+                "UPDATE tarefa SET titulo = ?, descricao = ?, status = ?, prioridade = ? WHERE id = ?",
+                (titulo, descricao, status, prioridade, id),
             )
         return redirect(url_for("listar"))
 

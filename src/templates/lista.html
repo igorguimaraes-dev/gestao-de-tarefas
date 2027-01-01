@@ -9,6 +9,7 @@
   <h2>{{ tarefa.titulo }}</h2>
   {% if tarefa.descricao %}<p>{{ tarefa.descricao }}</p>{% endif %}
   <p><strong>Status:</strong> {{ tarefa.status }}</p>
+  <p><strong>Prioridade:</strong> {{ tarefa.prioridade }}</p>
   <a href="{{ url_for('editar', id=tarefa.id) }}">Editar</a>
   <form class="excluir" action="{{ url_for('excluir', id=tarefa.id) }}" method="post">
     <button type="submit">Excluir</button>

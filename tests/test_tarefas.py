@@ -1,3 +1,5 @@
+import sqlite3
+
 import pytest
 
 from src.app import criar_app
@@ -62,3 +64,34 @@ def test_mantem_dados_ao_reiniciar(tmp_path):
     arquivo = tmp_path / "tarefas.db"
     cadastrar(criar_app(arquivo).test_client())
     assert "Separar pedidos" in criar_app(arquivo).test_client().get("/").text
+
+
+def test_prioridade_padrao_e_edicao(cliente):
+    cadastrar(cliente)
+    assert "Prioridade:</strong> Média" in cliente.get("/").text
+    edicao = cliente.post(
+        "/tarefas/1/editar",
+        data={"titulo": "Separar pedidos", "prioridade": "Alta"},
+    )
+    assert edicao.status_code == 302
+    assert "Prioridade:</strong> Alta" in cliente.get("/").text
+
+
+def test_rejeita_prioridade_invalida(cliente):
+    assert cadastrar(cliente, prioridade="Urgente").status_code == 400
+
+
+def test_tarefa_anterior_recebe_prioridade_media(tmp_path):
+    arquivo = tmp_path / "tarefas.db"
+    with sqlite3.connect(arquivo) as conexao:
+        conexao.executescript(
+            """CREATE TABLE tarefa (
+                id INTEGER PRIMARY KEY, titulo TEXT NOT NULL,
+                descricao TEXT NOT NULL, status TEXT NOT NULL
+            );
+            INSERT INTO tarefa VALUES (1, 'Conferir estoque', '', 'A Fazer');"""
+        )
+    conexao.close()
+    lista = criar_app(arquivo).test_client().get("/").text
+    assert "Conferir estoque" in lista
+    assert "Prioridade:</strong> Média" in lista
