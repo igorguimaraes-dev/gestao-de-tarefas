@@ -8,29 +8,41 @@ O projeto usa Kanban para acompanhar as atividades de desenvolvimento. Cada tare
 
 ## Como executar
 
-Com Python 3.12 instalado, clone o repositório e execute os comandos na pasta do projeto:
+Com Python 3.12 e GNU Make instalados, clone o repositório e execute na pasta do projeto:
 
 ```sh
-python -m venv .venv
+make run
 ```
 
-Ative o ambiente com `.venv\Scripts\Activate.ps1` no PowerShell ou `source .venv/bin/activate` no Linux e macOS. Em seguida:
+`make run` cria o ambiente virtual em `.venv/`, instala as dependências e inicia o Flask. As dependências são reinstaladas quando o arquivo `requirements.txt` muda. Abra [http://127.0.0.1:5000](http://127.0.0.1:5000). O banco SQLite é criado em `instance/` na primeira execução. Pressione `Ctrl+C` para parar o servidor.
+
+## Comandos para avaliação
+
+```sh
+make check
+```
+
+| Comando | O que faz |
+| --- | --- |
+| `make setup` | Prepara o ambiente e instala as dependências. |
+| `make run` | Inicia o sistema web. |
+| `make test` | Executa os testes automatizados com pytest. |
+| `make lint` | Verifica a qualidade do código com Ruff. |
+| `make check` | Executa os testes e a verificação de qualidade. |
+
+O GitHub Actions executa as mesmas verificações em pushes e pull requests. Os testes usam um banco temporário e cobrem as operações do CRUD, as validações de formulário e a persistência das tarefas.
+
+### Execução sem GNU Make
+
+Crie o ambiente virtual com `python -m venv .venv`. Use o Python do próprio ambiente para executar os comandos abaixo. No PowerShell, substitua `python` por `.\.venv\Scripts\python.exe`; no Linux ou macOS, use `.venv/bin/python`.
 
 ```sh
 python -m pip install -r requirements.txt
 python -m flask --app src.app:criar_app run
-```
-
-Abra [http://127.0.0.1:5000](http://127.0.0.1:5000). O banco SQLite é criado em `instance/` na primeira execução.
-
-## Testes e qualidade
-
-```sh
+# Em outro terminal, a partir da mesma pasta:
 python -m pytest
 python -m ruff check .
 ```
-
-O GitHub Actions executa essas verificações em pushes e pull requests. Os testes usam um banco temporário e cobrem as operações do CRUD, as validações de formulário e a persistência das tarefas.
 
 ## Mudança de escopo
 
