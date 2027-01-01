@@ -8,14 +8,6 @@
   {% block scripts %}{% endblock %}
 </head>
 <body>
-  <header class="topo">
-    <div class="largura">
-      <a class="marca" href="{{ url_for('listar') }}">
-        <span class="marca-icone" aria-hidden="true"><i></i><i></i><i></i></span>
-        Gestão de Tarefas
-      </a>
-    </div>
-  </header>
   <main class="largura {% block classe_pagina %}{% endblock %}">{% block conteudo %}{% endblock %}</main>
 </body>
 </html>

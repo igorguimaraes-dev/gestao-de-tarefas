@@ -6,7 +6,7 @@
 {% set total = colunas.values() | map('length') | sum %}
 {% set concluidas = colunas['Concluído'] | length %}
 <header class="cabecalho-quadro">
-  <h1>Quadro de tarefas</h1>
+  <h1>Gestão de Tarefas</h1>
   <a class="botao" href="{{ url_for('cadastrar') }}"><b aria-hidden="true">+</b> Nova tarefa</a>
 </header>
 <div class="barra-quadro">
