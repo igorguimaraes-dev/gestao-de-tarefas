@@ -67,7 +67,7 @@ h1 { font-size: clamp(1.65rem, 3vw, 2.1rem); letter-spacing: -.03em; }
   font-size: .75rem;
   text-align: center;
 }
-.adicionar-coluna, .menu-tarefa summary {
+.adicionar-coluna {
   display: grid;
   place-items: center;
   width: 2rem;
@@ -77,9 +77,10 @@ h1 { font-size: clamp(1.65rem, 3vw, 2.1rem); letter-spacing: -.03em; }
   line-height: 1;
   text-decoration: none;
   cursor: pointer;
+  margin-left: auto;
+  font-size: 1.22rem;
 }
-.adicionar-coluna { margin-left: auto; font-size: 1.22rem; }
-.adicionar-coluna:hover, .menu-tarefa summary:hover, .menu-tarefa[open] summary { background: #eee9f6; }
+.adicionar-coluna:hover { background: #eee9f6; }
 .coluna-vazia {
   padding: 1.1rem .55rem;
   border: 1px dashed #bdb4cf;
@@ -90,7 +91,6 @@ h1 { font-size: clamp(1.65rem, 3vw, 2.1rem); letter-spacing: -.03em; }
 }
 
 .tarefa {
-  position: relative;
   padding: .65rem .75rem .75rem;
   border: 1px solid var(--borda);
   border-radius: .55rem;
@@ -100,9 +100,7 @@ h1 { font-size: clamp(1.65rem, 3vw, 2.1rem); letter-spacing: -.03em; }
 .tarefa + .tarefa { margin-top: .5rem; }
 .tarefa[draggable="true"] { cursor: grab; }
 .tarefa.arrastando { opacity: .5; }
-.tarefa-topo, .tarefa-titulo { display: flex; align-items: center; gap: .45rem; }
-.tarefa-topo { justify-content: space-between; }
-.tarefa-titulo { min-width: 0; }
+.tarefa-titulo { display: flex; align-items: center; gap: .45rem; }
 .marca-tarefa {
   flex: 0 0 .9rem;
   height: .9rem;
@@ -130,26 +128,11 @@ h1 { font-size: clamp(1.65rem, 3vw, 2.1rem); letter-spacing: -.03em; }
 .prioridade[data-prioridade="Média"] { color: #805013; background: #fff1d6; }
 .tarefa h3 { font-size: .97rem; overflow-wrap: anywhere; }
 .descricao { margin: .12rem 0 0 1.35rem; color: var(--texto-secundario); font-size: .83rem; overflow-wrap: anywhere; white-space: pre-wrap; }
-.menu-tarefa { flex: 0 0 auto; }
-.menu-tarefa summary { list-style: none; font-size: 1.25rem; font-weight: 650; }
-.menu-tarefa summary::-webkit-details-marker { display: none; }
-.menu-conteudo {
-  position: absolute;
-  z-index: 2;
-  inset: 2.72rem .55rem auto auto;
-  width: min(15rem, calc(100% - 1.1rem));
-  padding: .65rem;
-  border: 1px solid #d9d2e6;
-  border-radius: .55rem;
-  background: white;
-  box-shadow: 0 5px 18px #281e461e;
-  cursor: default;
-}
-.tarefa-acoes { display: flex; align-items: center; gap: .85rem; margin-top: .55rem; padding-top: .45rem; border-top: 1px solid var(--borda); }
+.tarefa-acoes { display: flex; align-items: center; gap: .85rem; margin-top: .45rem; }
 .tarefa-acoes a, .excluir { font-size: .88rem; font-weight: 600; }
 .excluir { padding: .15rem 0; border: 0; background: transparent; color: #a42a42; }
 .excluir:hover { text-decoration: underline; }
-.form-status { display: flex; gap: .4rem; }
+.form-status { display: flex; gap: .4rem; margin-top: .6rem; padding-top: .55rem; border-top: 1px solid var(--borda); }
 .form-status select {
   flex: 1;
   min-width: 0;
