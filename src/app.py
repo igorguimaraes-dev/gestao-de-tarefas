@@ -77,6 +77,12 @@ def criar_app(arquivo_banco=None):
                 "INSERT INTO tarefa (titulo, descricao, status) VALUES (?, ?, ?)",
                 (titulo, descricao, status),
             )
-        return redirect(url_for("cadastrar"))
+        return redirect(url_for("listar"))
+
+    @app.get("/")
+    def listar():
+        registros = banco().execute("SELECT * FROM tarefa ORDER BY id DESC")
+        tarefas = [Tarefa(**registro) for registro in registros]
+        return render_template("lista.html", tarefas=tarefas)
 
     return app

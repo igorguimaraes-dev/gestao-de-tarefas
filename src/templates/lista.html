@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block conteudo %}
+<header>
+  <h1>Gestão de Tarefas</h1>
+  <a class="botao" href="{{ url_for('cadastrar') }}">Nova tarefa</a>
+</header>
+{% for tarefa in tarefas %}
+<article>
+  <h2>{{ tarefa.titulo }}</h2>
+  {% if tarefa.descricao %}<p>{{ tarefa.descricao }}</p>{% endif %}
+  <p><strong>Status:</strong> {{ tarefa.status }}</p>
+</article>
+{% else %}
+<p>Nenhuma tarefa cadastrada.</p>
+{% endfor %}
+{% endblock %}
