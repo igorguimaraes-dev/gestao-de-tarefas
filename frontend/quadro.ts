@@ -1,31 +1,5 @@
 let cartaoArrastado: HTMLElement | null = null;
 let colunaAtiva: HTMLElement | null = null;
-const colunas = document.querySelectorAll<HTMLElement>(".coluna");
-const busca = document.querySelector<HTMLInputElement>(".busca input");
-
-function textoPesquisavel(texto: string) {
-  return texto.toLowerCase().normalize("NFD").replace(/\p{Diacritic}/gu, "");
-}
-
-if (busca) {
-  busca.closest("label")?.removeAttribute("hidden");
-  busca.addEventListener("input", () => {
-    const termo = textoPesquisavel(busca.value.trim());
-    for (const coluna of colunas) {
-      let visiveis = 0;
-      for (const cartao of coluna.querySelectorAll<HTMLElement>(".tarefa")) {
-        const titulo = cartao.querySelector("h3")?.textContent ?? "";
-        const descricao = cartao.querySelector(".descricao")?.textContent ?? "";
-        cartao.hidden = !textoPesquisavel(`${titulo} ${descricao}`).includes(termo);
-        if (!cartao.hidden) visiveis += 1;
-      }
-      coluna.querySelector(".contagem")!.textContent = String(visiveis);
-      const vazia = coluna.querySelector<HTMLElement>(".coluna-vazia")!;
-      vazia.hidden = visiveis > 0;
-      vazia.textContent = termo ? "Nenhum resultado nesta coluna." : "Nenhuma tarefa neste status.";
-    }
-  });
-}
 
 function limparDestino() {
   colunaAtiva?.classList.remove("destino");
@@ -50,7 +24,7 @@ for (const cartao of document.querySelectorAll<HTMLElement>(".tarefa")) {
   });
 }
 
-for (const coluna of colunas) {
+for (const coluna of document.querySelectorAll<HTMLElement>(".coluna")) {
   coluna.addEventListener("dragover", (evento) => {
     if (!cartaoArrastado || coluna.contains(cartaoArrastado)) return;
 

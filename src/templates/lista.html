@@ -3,23 +3,10 @@
 <script type="module" src="{{ url_for('static', filename='dist/quadro.js') }}"></script>
 {% endblock %}
 {% block conteudo %}
-{% set total = colunas.values() | map('length') | sum %}
-{% set concluidas = colunas['Concluído'] | length %}
 <header class="cabecalho-quadro">
   <h1>Gestão de Tarefas</h1>
   <a class="botao" href="{{ url_for('cadastrar') }}"><b aria-hidden="true">+</b> Nova tarefa</a>
 </header>
-<div class="barra-quadro">
-  <p class="resumo-quadro">
-    <span>{{ total }} {{ 'tarefa' if total == 1 else 'tarefas' }} no total</span>
-    <span aria-hidden="true">·</span>
-    <span>{{ concluidas }} {{ 'concluída' if concluidas == 1 else 'concluídas' }}</span>
-  </p>
-  <label class="busca" hidden>
-    <span class="lupa" aria-hidden="true"></span>
-    <input type="search" aria-label="Buscar tarefas" placeholder="Buscar tarefas">
-  </label>
-</div>
 <div class="quadro">
   {% for status, tarefas in colunas.items() %}
   <section class="coluna" data-status="{{ status }}" aria-labelledby="coluna-{{ loop.index }}">
@@ -59,8 +46,9 @@
       {% if tarefa.descricao %}<p class="descricao">{{ tarefa.descricao }}</p>{% endif %}
       <p class="prioridade" data-prioridade="{{ tarefa.prioridade }}"><strong>Prioridade:</strong> {{ tarefa.prioridade }}</p>
     </article>
+    {% else %}
+    <p class="coluna-vazia">Nenhuma tarefa neste status.</p>
     {% endfor %}
-    <p class="coluna-vazia"{% if tarefas %} hidden{% endif %}>Nenhuma tarefa neste status.</p>
   </section>
   {% endfor %}
 </div>
