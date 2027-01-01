@@ -6,7 +6,29 @@ Sistema web para uma equipe de logística cadastrar e acompanhar suas tarefas. O
 
 O projeto usa Kanban para acompanhar as atividades de desenvolvimento. Cada tarefa é registrada no [GitHub Projects](https://github.com/users/igorguimaraes-dev/projects/2) e passa pelas colunas **To Do**, **In Progress** e **Done**.
 
-## Como executar
+## Avaliação com Docker Compose
+
+Com Docker e Docker Compose instalados e em execução, abra um terminal na pasta do repositório.
+
+1. Construa a imagem e inicie a aplicação:
+
+   ```sh
+   docker compose up --build -d
+   ```
+
+2. Abra [http://127.0.0.1:5000](http://127.0.0.1:5000). Cadastre uma tarefa, confira a prioridade na lista, edite o status e exclua a tarefa para conferir o CRUD.
+
+3. Execute os testes e a verificação de qualidade em um contêiner temporário:
+
+   ```sh
+   docker compose run --build --rm app sh -c "python -m pytest && python -m ruff check ."
+   ```
+
+   O resultado esperado é `9 passed` e `All checks passed!`. Os testes usam um banco temporário. Se precisar conferir a saída do servidor, execute `docker compose logs app`.
+
+4. Ao terminar, pare o ambiente com `docker compose down`. O banco SQLite fica no volume `tarefas` para a próxima execução via Docker.
+
+## Execução local com Make
 
 Com Python 3.12 e GNU Make instalados, clone o repositório e execute na pasta do projeto:
 
@@ -16,7 +38,7 @@ make run
 
 `make run` cria o ambiente virtual em `.venv/`, instala as dependências e inicia o Flask. As dependências são reinstaladas quando o arquivo `requirements.txt` muda. Abra [http://127.0.0.1:5000](http://127.0.0.1:5000). O banco SQLite é criado em `instance/` na primeira execução. Pressione `Ctrl+C` para parar o servidor.
 
-## Comandos para avaliação
+### Testes e qualidade com Make
 
 ```sh
 make check
