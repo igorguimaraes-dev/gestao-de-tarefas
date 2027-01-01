@@ -36,6 +36,25 @@ def test_rejeita_status_invalido(cliente):
     assert cadastrar(cliente, status="Outro").status_code == 400
 
 
+def test_move_tarefa_para_outra_coluna_sem_alterar_os_dados(cliente):
+    cadastrar(cliente, descricao="Conferir volumes", prioridade="Alta")
+    resposta = cliente.post("/tarefas/1/status", data={"status": "Concluído"})
+    assert resposta.status_code == 302
+    quadro = cliente.get("/").text
+    a_fazer = quadro.split('data-status="A Fazer"', 1)[1].split("</section>", 1)[0]
+    concluido = quadro.split('data-status="Concluído"', 1)[1].split("</section>", 1)[0]
+    assert "Separar pedidos" not in a_fazer
+    assert "Separar pedidos" in concluido
+    assert "Conferir volumes" in concluido
+    assert "Prioridade:</strong> Alta" in concluido
+
+
+def test_rejeita_coluna_invalida_ou_tarefa_inexistente(cliente):
+    cadastrar(cliente)
+    assert cliente.post("/tarefas/1/status", data={"status": "Outro"}).status_code == 400
+    assert cliente.post("/tarefas/2/status", data={"status": "Concluído"}).status_code == 404
+
+
 def test_edita_dados_e_status(cliente):
     cadastrar(cliente)
     assert "Separar pedidos" in cliente.get("/tarefas/1/editar").text

@@ -95,8 +95,26 @@ def criar_app(arquivo_banco=None):
     @app.get("/")
     def listar():
         registros = banco().execute("SELECT * FROM tarefa ORDER BY id DESC")
-        tarefas = [Tarefa(**registro) for registro in registros]
-        return render_template("lista.html", tarefas=tarefas)
+        colunas = {status: [] for status in STATUS}
+        for registro in registros:
+            tarefa = Tarefa(**registro)
+            colunas[tarefa.status].append(tarefa)
+        return render_template("lista.html", colunas=colunas)
+
+    @app.post("/tarefas/<int:id>/status")
+    def alterar_status(id):
+        status = request.form.get("status")
+        if status not in STATUS:
+            abort(400, "Selecione um status válido.")
+
+        conexao = banco()
+        with conexao:
+            resultado = conexao.execute(
+                "UPDATE tarefa SET status = ? WHERE id = ?", (status, id)
+            )
+        if resultado.rowcount == 0:
+            abort(404)
+        return redirect(url_for("listar"))
 
     @app.route("/tarefas/<int:id>/editar", methods=["GET", "POST"])
     def editar(id):

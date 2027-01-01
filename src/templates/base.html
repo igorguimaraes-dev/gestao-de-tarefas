@@ -5,8 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Gestão de Tarefas{% endblock %}</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+  {% block scripts %}{% endblock %}
 </head>
 <body>
-  <main>{% block conteudo %}{% endblock %}</main>
+  <header class="topo">
+    <div class="largura">
+      <a class="marca" href="{{ url_for('listar') }}">
+        <span class="marca-icone" aria-hidden="true"><i></i><i></i><i></i></span>
+        Gestão de Tarefas
+      </a>
+    </div>
+  </header>
+  <main class="largura {% block classe_pagina %}{% endblock %}">{% block conteudo %}{% endblock %}</main>
 </body>
 </html>

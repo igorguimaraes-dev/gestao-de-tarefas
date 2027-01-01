@@ -4,3 +4,5 @@
 .pytest_cache/
 .ruff_cache/
 instance/
+node_modules/
+src/static/dist/

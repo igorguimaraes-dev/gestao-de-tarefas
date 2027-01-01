@@ -1,21 +1,52 @@
 {% extends "base.html" %}
+{% block scripts %}
+<script type="module" src="{{ url_for('static', filename='dist/quadro.js') }}"></script>
+{% endblock %}
 {% block conteudo %}
-<header>
-  <h1>Gestão de Tarefas</h1>
-  <a class="botao" href="{{ url_for('cadastrar') }}">Nova tarefa</a>
+{% set total = colunas.values() | map('length') | sum %}
+{% set concluidas = colunas['Concluído'] | length %}
+<header class="cabecalho-quadro">
+  <div>
+    <h1>Quadro de tarefas</h1>
+    <p>{{ total }} {{ 'tarefa' if total == 1 else 'tarefas' }} no quadro · {{ concluidas }} {{ 'concluída' if concluidas == 1 else 'concluídas' }}</p>
+  </div>
+  <a class="botao" href="{{ url_for('cadastrar') }}"><b aria-hidden="true">+</b> Nova tarefa</a>
 </header>
-{% for tarefa in tarefas %}
-<article>
-  <h2>{{ tarefa.titulo }}</h2>
-  {% if tarefa.descricao %}<p>{{ tarefa.descricao }}</p>{% endif %}
-  <p><strong>Status:</strong> {{ tarefa.status }}</p>
-  <p><strong>Prioridade:</strong> {{ tarefa.prioridade }}</p>
-  <a href="{{ url_for('editar', id=tarefa.id) }}">Editar</a>
-  <form class="excluir" action="{{ url_for('excluir', id=tarefa.id) }}" method="post">
-    <button type="submit">Excluir</button>
-  </form>
-</article>
-{% else %}
-<p>Nenhuma tarefa cadastrada.</p>
-{% endfor %}
+<div class="quadro">
+  {% for status, tarefas in colunas.items() %}
+  <section class="coluna" data-status="{{ status }}" aria-labelledby="coluna-{{ loop.index }}">
+    <header class="cabecalho-coluna">
+      <span class="indicador" aria-hidden="true"></span>
+      <h2 id="coluna-{{ loop.index }}">{{ status }}</h2>
+      <span class="contagem">{{ tarefas | length }}</span>
+    </header>
+    {% for tarefa in tarefas %}
+    <article class="tarefa">
+      <div class="tarefa-topo">
+        <p class="prioridade" data-prioridade="{{ tarefa.prioridade }}"><strong>Prioridade:</strong> {{ tarefa.prioridade }}</p>
+        <span class="alca" aria-hidden="true">⠿</span>
+      </div>
+      <h3>{{ tarefa.titulo }}</h3>
+      {% if tarefa.descricao %}<p class="descricao">{{ tarefa.descricao }}</p>{% endif %}
+      <div class="tarefa-acoes">
+        <a href="{{ url_for('editar', id=tarefa.id) }}" aria-label="Editar {{ tarefa.titulo }}">Editar</a>
+        <form action="{{ url_for('excluir', id=tarefa.id) }}" method="post">
+          <button class="excluir" type="submit" aria-label="Excluir {{ tarefa.titulo }}">Excluir</button>
+        </form>
+      </div>
+      <form class="form-status" action="{{ url_for('alterar_status', id=tarefa.id) }}" method="post">
+        <select name="status" aria-label="Mover {{ tarefa.titulo }} para">
+          {% for opcao in opcoes %}
+          <option{% if tarefa.status == opcao %} selected{% endif %}>{{ opcao }}</option>
+          {% endfor %}
+        </select>
+        <button class="mover" type="submit" aria-label="Mover {{ tarefa.titulo }}">Mover</button>
+      </form>
+    </article>
+    {% else %}
+    <p class="coluna-vazia">Nenhuma tarefa neste status.</p>
+    {% endfor %}
+  </section>
+  {% endfor %}
+</div>
 {% endblock %}
