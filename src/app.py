@@ -1,9 +1,8 @@
+import sqlite3
 from dataclasses import dataclass
 from pathlib import Path
-import sqlite3
 
 from flask import Flask, abort, g, redirect, render_template, request, url_for
-
 
 STATUS = ("A Fazer", "Em Progresso", "Concluído")
 
