@@ -31,3 +31,9 @@ python -m ruff check .
 ```
 
 O GitHub Actions executa essas verificações em pushes e pull requests. Os testes usam um banco temporário e cobrem as operações do CRUD, as validações de formulário e a persistência das tarefas.
+
+## Mudança de escopo
+
+O plano inicial incluía título, descrição e status. Depois que o CRUD inicial ficou pronto, foi simulada uma solicitação da equipe de logística para identificar tarefas críticas. O novo card **Adicionar prioridade às tarefas** foi registrado no Kanban. O sistema passou a permitir escolher **Baixa**, **Média** ou **Alta** no cadastro e na edição e a mostrar a prioridade na listagem.
+
+As tarefas que já existiam recebem prioridade Média. Os testes verificam o valor padrão, a edição, a rejeição de valores inválidos e a atualização do banco anterior.

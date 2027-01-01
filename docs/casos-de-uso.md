@@ -15,4 +15,4 @@ flowchart LR
     pessoa --- exclusao
 ```
 
-A edição permite mudar os dados da tarefa e seu status.
+A edição permite mudar os dados da tarefa, seu status e sua prioridade. A prioridade também pode ser definida no cadastro e aparece na listagem.

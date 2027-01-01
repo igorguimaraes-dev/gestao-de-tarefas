@@ -7,6 +7,7 @@ classDiagram
         +str titulo
         +str descricao
         +str status
+        +str prioridade
     }
 ```
 
