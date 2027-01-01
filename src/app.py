@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import sqlite3
 
-from flask import Flask, g
+from flask import Flask, g, redirect, render_template, request, url_for
 
 
 STATUS = ("A Fazer", "Em Progresso", "Concluído")
@@ -50,5 +50,33 @@ def criar_app(arquivo_banco=None):
             )"""
         )
         conexao.commit()
+
+    def dados_formulario():
+        return (
+            request.form.get("titulo", "").strip(),
+            request.form.get("descricao", "").strip(),
+            request.form.get("status", STATUS[0]),
+        )
+
+    @app.route("/nova", methods=["GET", "POST"])
+    def cadastrar():
+        if request.method == "GET":
+            return render_template("formulario.html", opcoes=STATUS)
+
+        titulo, descricao, status = dados_formulario()
+        if not titulo or status not in STATUS:
+            return render_template(
+                "formulario.html",
+                opcoes=STATUS,
+                erro="Informe um título e selecione um status válido.",
+            ), 400
+
+        conexao = banco()
+        with conexao:
+            conexao.execute(
+                "INSERT INTO tarefa (titulo, descricao, status) VALUES (?, ?, ?)",
+                (titulo, descricao, status),
+            )
+        return redirect(url_for("cadastrar"))
 
     return app
