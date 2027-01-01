@@ -2,7 +2,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import sqlite3
 
-from flask import Flask, g, redirect, render_template, request, url_for
+from flask import Flask, abort, g, redirect, render_template, request, url_for
 
 
 STATUS = ("A Fazer", "Em Progresso", "Concluído")
@@ -84,5 +84,32 @@ def criar_app(arquivo_banco=None):
         registros = banco().execute("SELECT * FROM tarefa ORDER BY id DESC")
         tarefas = [Tarefa(**registro) for registro in registros]
         return render_template("lista.html", tarefas=tarefas)
+
+    @app.route("/tarefas/<int:id>/editar", methods=["GET", "POST"])
+    def editar(id):
+        conexao = banco()
+        registro = conexao.execute("SELECT * FROM tarefa WHERE id = ?", (id,)).fetchone()
+        if registro is None:
+            abort(404)
+
+        tarefa = Tarefa(**registro)
+        if request.method == "GET":
+            return render_template("formulario.html", opcoes=STATUS, tarefa=tarefa)
+
+        titulo, descricao, status = dados_formulario()
+        if not titulo or status not in STATUS:
+            return render_template(
+                "formulario.html",
+                opcoes=STATUS,
+                tarefa=tarefa,
+                erro="Informe um título e selecione um status válido.",
+            ), 400
+
+        with conexao:
+            conexao.execute(
+                "UPDATE tarefa SET titulo = ?, descricao = ?, status = ? WHERE id = ?",
+                (titulo, descricao, status, id),
+            )
+        return redirect(url_for("listar"))
 
     return app
