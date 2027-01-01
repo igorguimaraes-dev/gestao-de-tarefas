@@ -127,14 +127,17 @@ def criar_app(arquivo_banco=None):
             abort(404)
 
         tarefa = Tarefa(**registro)
+        modal = request.args.get("modal") == "1"
+        modelo = "_formulario_tarefa.html" if modal else "formulario.html"
         if request.method == "GET":
-            return render_template("formulario.html", tarefa=tarefa)
+            return render_template(modelo, tarefa=tarefa, modal=modal)
 
         titulo, descricao, status, prioridade = dados_formulario()
         if not titulo or status not in STATUS or prioridade not in PRIORIDADES:
             return render_template(
-                "formulario.html",
+                modelo,
                 tarefa=tarefa,
+                modal=modal,
                 erro="Informe um título e selecione um status e uma prioridade válidos.",
             ), 400
 
@@ -143,6 +146,8 @@ def criar_app(arquivo_banco=None):
                 "UPDATE tarefa SET titulo = ?, descricao = ?, status = ?, prioridade = ? WHERE id = ?",
                 (titulo, descricao, status, prioridade, id),
             )
+        if modal:
+            return "", 204
         return redirect(url_for("listar"))
 
     @app.post("/tarefas/<int:id>/excluir")

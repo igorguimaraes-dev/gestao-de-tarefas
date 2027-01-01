@@ -177,6 +177,30 @@ h1 { font-size: clamp(1.65rem, 3vw, 2.1rem); letter-spacing: -.03em; }
 .form-tarefa button + a { margin-left: .8rem; }
 .erro { margin-top: .55rem; color: #a42a42; }
 
+.modal-edicao {
+  width: min(calc(100% - 2rem), 33rem);
+  max-height: calc(100% - 2rem);
+  padding: 1.35rem;
+  border: 1px solid var(--borda);
+  border-radius: .75rem;
+  background: white;
+  color: inherit;
+  box-shadow: 0 1rem 3rem #281e4633;
+}
+.modal-edicao::backdrop { background: #24223a65; }
+.modal-edicao header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.modal-edicao h2 { font-size: 1.2rem; }
+.modal-edicao [data-fechar-edicao] {
+  padding: .35rem .6rem;
+  border: 0;
+  border-radius: .4rem;
+  background: transparent;
+  color: var(--primaria);
+}
+.modal-edicao [data-fechar-edicao]:hover { background: #eee9f6; }
+.modal-edicao .form-tarefa { padding: 0; border: 0; }
+.modal-edicao .botao:disabled { cursor: wait; opacity: .65; }
+
 @media (max-width: 46rem) {
   .largura { width: calc(100% - 2rem); }
   .quadro { grid-template-columns: 1fr; }

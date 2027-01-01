@@ -1,0 +1,26 @@
+{% if erro %}<p class="erro" role="alert">{{ erro }}</p>{% endif %}
+<form class="form-tarefa" method="post"{% if modal %} action="{{ url_for('editar', id=tarefa.id, modal=1) }}"{% endif %}>
+  <label for="titulo">Título</label>
+  <input id="titulo" name="titulo" value="{{ request.form.get('titulo', tarefa.titulo if tarefa is defined else '') }}" required{% if modal %} autofocus{% endif %}>
+  <label for="descricao">Descrição</label>
+  <textarea id="descricao" name="descricao" rows="4">{{ request.form.get('descricao', tarefa.descricao if tarefa is defined else '') }}</textarea>
+  <label for="status">Status</label>
+  <select id="status" name="status">
+    {% set status_padrao = tarefa.status if tarefa is defined else status_inicial | default(opcoes[0]) %}
+    {% for opcao in opcoes %}
+    <option{% if request.form.get('status', status_padrao) == opcao %} selected{% endif %}>{{ opcao }}</option>
+    {% endfor %}
+  </select>
+  <label for="prioridade">Prioridade</label>
+  <select id="prioridade" name="prioridade">
+    {% for opcao in prioridades %}
+    <option{% if request.form.get('prioridade', tarefa.prioridade if tarefa is defined else 'Média') == opcao %} selected{% endif %}>{{ opcao }}</option>
+    {% endfor %}
+  </select>
+  <button class="botao" type="submit">Salvar</button>
+  {% if modal %}
+  <button type="button" data-fechar-edicao>Cancelar</button>
+  {% else %}
+  <a href="{{ url_for('listar') }}">Cancelar</a>
+  {% endif %}
+</form>

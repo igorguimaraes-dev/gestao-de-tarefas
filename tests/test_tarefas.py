@@ -76,6 +76,25 @@ def test_edita_dados_e_status(cliente):
     assert "Separar pedidos" not in lista
 
 
+def test_edita_tarefa_pelo_modal(cliente):
+    cadastrar(cliente, descricao="Conferir volumes", prioridade="Alta")
+    rota = "/tarefas/1/editar?modal=1"
+    resposta = cliente.get(rota)
+    assert resposta.status_code == 200
+    assert "<main" not in resposta.text
+    assert 'value="Separar pedidos"' in resposta.text
+    assert "<option selected>Alta</option>" in resposta.text
+    invalida = cliente.post(rota, data={"titulo": "   ", "descricao": "Mantida"})
+    assert invalida.status_code == 400
+    assert 'role="alert"' in invalida.text
+    assert "Mantida" in invalida.text
+    salva = cliente.post(
+        rota, data={"titulo": "Pedidos revisados", "status": "Concluído", "prioridade": "Alta"}
+    )
+    assert salva.status_code == 204
+    assert "Pedidos revisados" in cliente.get("/").text
+
+
 def test_exclui_apenas_a_tarefa_escolhida(cliente):
     cadastrar(cliente)
     cadastrar(cliente, titulo="Reservar veículo")

@@ -33,7 +33,7 @@
         <button class="mover" type="submit" aria-label="Mover {{ tarefa.titulo }}">Mover</button>
       </form>
       <div class="tarefa-acoes">
-        <a href="{{ url_for('editar', id=tarefa.id) }}" aria-label="Editar {{ tarefa.titulo }}">Editar</a>
+        <a href="{{ url_for('editar', id=tarefa.id) }}" data-edicao="{{ url_for('editar', id=tarefa.id, modal=1) }}" aria-label="Editar {{ tarefa.titulo }}">Editar</a>
         <form action="{{ url_for('excluir', id=tarefa.id) }}" method="post">
           <button class="excluir" type="submit" aria-label="Excluir {{ tarefa.titulo }}">Excluir</button>
         </form>
@@ -45,4 +45,12 @@
   </section>
   {% endfor %}
 </div>
+<dialog class="modal-edicao" aria-labelledby="titulo-edicao">
+  <header>
+    <h2 id="titulo-edicao">Editar tarefa</h2>
+    <button type="button" data-fechar-edicao aria-label="Fechar edição">×</button>
+  </header>
+  <div class="conteudo-edicao"></div>
+  <p class="erro erro-edicao" role="alert" hidden>Não foi possível salvar. Tente novamente.</p>
+</dialog>
 {% endblock %}
