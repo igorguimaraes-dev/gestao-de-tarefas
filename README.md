@@ -6,7 +6,7 @@ Sistema web para uma equipe de logística cadastrar, editar e excluir tarefas e 
 
 O [GitHub Projects](https://github.com/users/igorguimaraes-dev/projects/2) registra as atividades de desenvolvimento nas colunas **To Do**, **In Progress** e **Done**. O quadro dentro do sistema organiza as tarefas da equipe de logística em **A Fazer**, **Em Progresso** e **Concluído**.
 
-O [relatório da parte teórica](docs/Relatorio-Engenharia-de-Software.pdf) reúne os diagramas UML, as evidências do GitHub e as instruções de avaliação.
+O [relatório da parte teórica](docs/Relatorio-Engenharia-de-Software.pdf) reúne os diagramas UML, as evidências do GitHub e as instruções de avaliação. Os diagramas também estão disponíveis como [casos de uso](docs/casos-de-uso.md) e [classes](docs/classes.md).
 
 ## Avaliação com Docker Compose
 
@@ -18,7 +18,7 @@ Com Docker e Docker Compose instalados e em execução, abra um terminal na past
    docker compose up --build -d
    ```
 
-2. Abra [http://127.0.0.1:5000](http://127.0.0.1:5000). Use **Nova tarefa** ou o **+** de uma coluna, que já seleciona o status no formulário. Arraste um cartão ou selecione o novo status e clique em **Mover**. **Editar** abre o formulário sobre o quadro, e **Excluir** remove a tarefa.
+2. Abra [http://127.0.0.1:5000](http://127.0.0.1:5000). Use **Nova tarefa** ou o **+** de uma coluna, que já seleciona o status no formulário. Arraste um cartão ou selecione o novo status e clique em **Mover**. Clique em **Editar** para abrir o formulário preenchido sobre o quadro. Ao salvar, o cartão aparece na coluna do status escolhido. **Cancelar** ou **Esc** fecha o formulário. **Excluir** remove a tarefa.
 
 3. Execute os testes e a verificação de qualidade em um contêiner temporário:
 
@@ -26,7 +26,7 @@ Com Docker e Docker Compose instalados e em execução, abra um terminal na past
    docker compose run --build --rm app sh -c "python -m pytest && python -m ruff check ."
    ```
 
-   O resultado esperado é a aprovação dos testes e a mensagem `All checks passed!`. Os testes usam um banco temporário. A interface é compilada na construção da imagem. Para conferir a saída do servidor, execute `docker compose logs app`.
+   O resultado esperado é `13 passed` e `All checks passed!`. Os testes usam um banco temporário. A interface é compilada na construção da imagem. Para conferir a saída do servidor, execute `docker compose logs app`.
 
 4. Ao terminar, pare o ambiente com `docker compose down`. O banco SQLite fica no volume `tarefas` para a próxima execução via Docker.
 
@@ -57,7 +57,7 @@ make check
 | `make lint` | Verifica a qualidade do código com Ruff. |
 | `make check` | Executa os testes, verifica a qualidade e compila a interface. |
 
-O GitHub Actions executa as mesmas verificações em pushes e pull requests. Os testes usam um banco temporário e cobrem as operações do CRUD, as validações de formulário e a persistência das tarefas.
+O GitHub Actions compila a interface e executa pytest e Ruff em pushes e pull requests. Os testes cobrem o CRUD, o cadastro por coluna, a movimentação, a edição pelo modal, as validações e a persistência em SQLite.
 
 ### Execução sem GNU Make
 
