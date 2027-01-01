@@ -112,4 +112,13 @@ def criar_app(arquivo_banco=None):
             )
         return redirect(url_for("listar"))
 
+    @app.post("/tarefas/<int:id>/excluir")
+    def excluir(id):
+        conexao = banco()
+        with conexao:
+            resultado = conexao.execute("DELETE FROM tarefa WHERE id = ?", (id,))
+        if resultado.rowcount == 0:
+            abort(404)
+        return redirect(url_for("listar"))
+
     return app

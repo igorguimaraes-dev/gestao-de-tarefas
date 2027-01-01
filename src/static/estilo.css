@@ -13,3 +13,5 @@ a { color: #16447e; }
 button, .botao { display: inline-block; padding: .5rem .8rem; border: 0; border-radius: .25rem; background: #16447e; color: white; font: inherit; text-decoration: none; cursor: pointer; }
 button + a { margin-left: .75rem; }
 .erro { color: #9d1b27; }
+.excluir { display: inline; margin-left: .75rem; padding: 0; border: 0; }
+.excluir button { background: #9d1b27; }
