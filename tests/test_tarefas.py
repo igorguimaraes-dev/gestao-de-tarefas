@@ -36,6 +36,13 @@ def test_rejeita_status_invalido(cliente):
     assert cadastrar(cliente, status="Outro").status_code == 400
 
 
+def test_nova_tarefa_abre_com_o_status_da_coluna(cliente):
+    formulario = cliente.get("/nova", query_string={"status": "Em Progresso"})
+    assert "<option selected>Em Progresso</option>" in formulario.text
+    formulario = cliente.get("/nova", query_string={"status": "Outro"})
+    assert "<option selected>A Fazer</option>" in formulario.text
+
+
 def test_move_tarefa_para_outra_coluna_sem_alterar_os_dados(cliente):
     cadastrar(cliente, descricao="Conferir volumes", prioridade="Alta")
     resposta = cliente.post("/tarefas/1/status", data={"status": "Concluído"})

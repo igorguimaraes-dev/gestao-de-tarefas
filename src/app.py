@@ -75,7 +75,10 @@ def criar_app(arquivo_banco=None):
     @app.route("/nova", methods=["GET", "POST"])
     def cadastrar():
         if request.method == "GET":
-            return render_template("formulario.html")
+            status = request.args.get("status")
+            return render_template(
+                "formulario.html", status_inicial=status if status in STATUS else STATUS[0]
+            )
 
         titulo, descricao, status, prioridade = dados_formulario()
         if not titulo or status not in STATUS or prioridade not in PRIORIDADES:

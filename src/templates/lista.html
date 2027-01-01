@@ -6,12 +6,20 @@
 {% set total = colunas.values() | map('length') | sum %}
 {% set concluidas = colunas['Concluído'] | length %}
 <header class="cabecalho-quadro">
-  <div>
-    <h1>Quadro de tarefas</h1>
-    <p>{{ total }} {{ 'tarefa' if total == 1 else 'tarefas' }} no quadro · {{ concluidas }} {{ 'concluída' if concluidas == 1 else 'concluídas' }}</p>
-  </div>
+  <h1>Quadro de tarefas</h1>
   <a class="botao" href="{{ url_for('cadastrar') }}"><b aria-hidden="true">+</b> Nova tarefa</a>
 </header>
+<div class="barra-quadro">
+  <p class="resumo-quadro">
+    <span>{{ total }} {{ 'tarefa' if total == 1 else 'tarefas' }} no total</span>
+    <span aria-hidden="true">·</span>
+    <span>{{ concluidas }} {{ 'concluída' if concluidas == 1 else 'concluídas' }}</span>
+  </p>
+  <label class="busca" hidden>
+    <span class="lupa" aria-hidden="true"></span>
+    <input type="search" aria-label="Buscar tarefas" placeholder="Buscar tarefas">
+  </label>
+</div>
 <div class="quadro">
   {% for status, tarefas in colunas.items() %}
   <section class="coluna" data-status="{{ status }}" aria-labelledby="coluna-{{ loop.index }}">
@@ -19,33 +27,40 @@
       <span class="indicador" aria-hidden="true"></span>
       <h2 id="coluna-{{ loop.index }}">{{ status }}</h2>
       <span class="contagem">{{ tarefas | length }}</span>
+      <a class="adicionar-coluna" href="{{ url_for('cadastrar', status=status) }}" aria-label="Nova tarefa em {{ status }}">+</a>
     </header>
     {% for tarefa in tarefas %}
     <article class="tarefa">
-      <div class="tarefa-topo">
-        <p class="prioridade" data-prioridade="{{ tarefa.prioridade }}"><strong>Prioridade:</strong> {{ tarefa.prioridade }}</p>
-        <span class="alca" aria-hidden="true">⠿</span>
-      </div>
-      <h3>{{ tarefa.titulo }}</h3>
+      <header class="tarefa-topo">
+        <div class="tarefa-titulo">
+          <span class="marca-tarefa" aria-hidden="true"></span>
+          <h3>{{ tarefa.titulo }}</h3>
+        </div>
+        <details class="menu-tarefa">
+          <summary aria-label="Ações de {{ tarefa.titulo }}">···</summary>
+          <div class="menu-conteudo">
+            <form class="form-status" action="{{ url_for('alterar_status', id=tarefa.id) }}" method="post">
+              <select name="status" aria-label="Mover {{ tarefa.titulo }} para">
+                {% for opcao in opcoes %}
+                <option{% if tarefa.status == opcao %} selected{% endif %}>{{ opcao }}</option>
+                {% endfor %}
+              </select>
+              <button class="mover" type="submit" aria-label="Mover {{ tarefa.titulo }}">Mover</button>
+            </form>
+            <div class="tarefa-acoes">
+              <a href="{{ url_for('editar', id=tarefa.id) }}" aria-label="Editar {{ tarefa.titulo }}">Editar</a>
+              <form action="{{ url_for('excluir', id=tarefa.id) }}" method="post">
+                <button class="excluir" type="submit" aria-label="Excluir {{ tarefa.titulo }}">Excluir</button>
+              </form>
+            </div>
+          </div>
+        </details>
+      </header>
       {% if tarefa.descricao %}<p class="descricao">{{ tarefa.descricao }}</p>{% endif %}
-      <div class="tarefa-acoes">
-        <a href="{{ url_for('editar', id=tarefa.id) }}" aria-label="Editar {{ tarefa.titulo }}">Editar</a>
-        <form action="{{ url_for('excluir', id=tarefa.id) }}" method="post">
-          <button class="excluir" type="submit" aria-label="Excluir {{ tarefa.titulo }}">Excluir</button>
-        </form>
-      </div>
-      <form class="form-status" action="{{ url_for('alterar_status', id=tarefa.id) }}" method="post">
-        <select name="status" aria-label="Mover {{ tarefa.titulo }} para">
-          {% for opcao in opcoes %}
-          <option{% if tarefa.status == opcao %} selected{% endif %}>{{ opcao }}</option>
-          {% endfor %}
-        </select>
-        <button class="mover" type="submit" aria-label="Mover {{ tarefa.titulo }}">Mover</button>
-      </form>
+      <p class="prioridade" data-prioridade="{{ tarefa.prioridade }}"><strong>Prioridade:</strong> {{ tarefa.prioridade }}</p>
     </article>
-    {% else %}
-    <p class="coluna-vazia">Nenhuma tarefa neste status.</p>
     {% endfor %}
+    <p class="coluna-vazia"{% if tarefas %} hidden{% endif %}>Nenhuma tarefa neste status.</p>
   </section>
   {% endfor %}
 </div>

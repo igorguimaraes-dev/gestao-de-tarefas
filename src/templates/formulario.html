@@ -13,8 +13,9 @@
   <textarea id="descricao" name="descricao" rows="4">{{ request.form.get('descricao', tarefa.descricao if tarefa is defined else '') }}</textarea>
   <label for="status">Status</label>
   <select id="status" name="status">
+    {% set status_padrao = tarefa.status if tarefa is defined else status_inicial | default(opcoes[0]) %}
     {% for opcao in opcoes %}
-    <option{% if request.form.get('status', tarefa.status if tarefa is defined else opcoes[0]) == opcao %} selected{% endif %}>{{ opcao }}</option>
+    <option{% if request.form.get('status', status_padrao) == opcao %} selected{% endif %}>{{ opcao }}</option>
     {% endfor %}
   </select>
   <label for="prioridade">Prioridade</label>

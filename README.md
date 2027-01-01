@@ -18,7 +18,7 @@ Com Docker e Docker Compose instalados e em execução, abra um terminal na past
    docker compose up --build -d
    ```
 
-2. Abra [http://127.0.0.1:5000](http://127.0.0.1:5000). Cadastre uma tarefa, confira a prioridade no cartão e arraste-o para outra coluna ou use o botão **Mover**. Você também pode editar ou excluir a tarefa.
+2. Abra [http://127.0.0.1:5000](http://127.0.0.1:5000). Use **Nova tarefa** ou o **+** de uma coluna, que já seleciona o status no formulário. Busque por título ou descrição e arraste um cartão para mudar o status. O menu **···** de cada cartão permite mover, editar ou excluir a tarefa.
 
 3. Execute os testes e a verificação de qualidade em um contêiner temporário:
 
