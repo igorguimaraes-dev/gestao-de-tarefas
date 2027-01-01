@@ -10,7 +10,15 @@ endif
 
 DEPENDENCIAS := .venv/.dependencias
 
-.PHONY: setup run test lint check
+.PHONY: help setup run test lint check
+
+help:
+	@echo make help   - Exibe os comandos disponiveis
+	@echo make setup  - Prepara o ambiente e instala as dependencias
+	@echo make run    - Inicia a aplicacao web
+	@echo make test   - Executa os testes com pytest
+	@echo make lint   - Verifica o codigo com Ruff
+	@echo make check  - Executa os testes e o Ruff
 
 setup: $(DEPENDENCIAS)
 

@@ -6,6 +6,8 @@ Sistema web para uma equipe de logística cadastrar e acompanhar suas tarefas. O
 
 O projeto usa Kanban para acompanhar as atividades de desenvolvimento. Cada tarefa é registrada no [GitHub Projects](https://github.com/users/igorguimaraes-dev/projects/2) e passa pelas colunas **To Do**, **In Progress** e **Done**.
 
+O [relatório da parte teórica](docs/Relatorio-Engenharia-de-Software.pdf) reúne os diagramas UML, as evidências do GitHub e as instruções de avaliação.
+
 ## Avaliação com Docker Compose
 
 Com Docker e Docker Compose instalados e em execução, abra um terminal na pasta do repositório.
@@ -40,12 +42,15 @@ make run
 
 ### Testes e qualidade com Make
 
+Execute `make help` para ver o menu. Executar apenas `make` equivale a `make run`.
+
 ```sh
 make check
 ```
 
 | Comando | O que faz |
 | --- | --- |
+| `make help` | Mostra os comandos disponíveis. |
 | `make setup` | Prepara o ambiente e instala as dependências. |
 | `make run` | Inicia o sistema web. |
 | `make test` | Executa os testes automatizados com pytest. |
